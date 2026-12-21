@@ -21,6 +21,9 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.zxing.core)
     implementation(libs.zxing.javase)
+    implementation(libs.apache.commons.dbcp)
+    implementation(libs.infinispan.core)
+    implementation(libs.spring.boot.starter.aspectj)
 
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))
@@ -33,6 +36,7 @@ dependencies {
 configurations.all {
     exclude(group = "org.springframework.boot", module = "spring-boot-hibernate")
     exclude(group = "org.hibernate.orm")
+    exclude(group = "com.zaxxer", module = "HikariCP")
 }
 
 java {
