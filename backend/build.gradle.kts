@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.infinispan.core)
     implementation(libs.spring.boot.starter.aspectj)
 
+    compileOnly(libs.infinispan.component.annotations)
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))
     annotationProcessor(libs.lombok)

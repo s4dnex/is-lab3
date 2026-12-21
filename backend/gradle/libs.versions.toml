@@ -24,3 +24,4 @@ spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 apache-commons-dbcp = { group = "org.apache.commons", name = "commons-dbcp2", version.ref = "apache-commons-dbcp" }
 infinispan-core = { group = "org.infinispan", name = "infinispan-core" }
+infinispan-component-annotations = { group = "org.infinispan", name = "infinispan-component-annotations" }
