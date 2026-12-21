@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Run Backend (dev)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
     <option name="ACTIVE_PROFILES" value="dev" />
-    <module name="is-lab2-backend.main" />
+    <module name="is-lab3-backend.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="sadnex.is.App" />
     <method v="2">
       <option name="Make" enabled="true" />

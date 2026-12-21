@@ -1,1 +1,1 @@
-rootProject.name = "is-lab2-backend"
+rootProject.name = "is-lab3-backend"
