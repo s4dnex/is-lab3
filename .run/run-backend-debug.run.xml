@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Run Backend (debug)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="dev" />
+    <module name="is-lab3-backend.main" />
+    <option name="PROGRAM_PARAMETERS" value="--app.imports.recovery-interval=15s --app.imports.stale-after=1m --logging.level.sadnex.is.transaction=DEBUG" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="sadnex.is.App" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
