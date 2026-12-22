@@ -12,6 +12,7 @@ public record ImportOperationResponse(
         Instant startedAt,
         Instant finishedAt,
         Integer addedCount,
-        String error
+        String error,
+        boolean fileAvailable
 ) {
 }

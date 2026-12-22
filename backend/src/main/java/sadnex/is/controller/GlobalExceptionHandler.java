@@ -3,6 +3,7 @@ package sadnex.is.controller;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -10,6 +11,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -18,6 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import sadnex.is.dto.response.FieldErrorResponse;
 import sadnex.is.exception.ConflictException;
 import sadnex.is.exception.FieldConflictException;
+import sadnex.is.exception.FileStorageException;
 import sadnex.is.exception.ForbiddenException;
 import sadnex.is.exception.ImportFileException;
 import sadnex.is.exception.InvalidFieldException;
@@ -57,6 +60,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty("importId", ex.getOperationId());
         }
         return problem;
+    }
+
+    @ExceptionHandler(FileStorageException.class)
+    public ProblemDetail handleFileStorage(FileStorageException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "The file storage is unavailable. Try again later");
+    }
+
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    public ProblemDetail handleDatabaseUnavailable(Exception ex) {
+        log.warn("The database is unavailable: {}", ex.toString());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "The database is unavailable. Try again later");
     }
 
     @ExceptionHandler(UnauthorizedException.class)

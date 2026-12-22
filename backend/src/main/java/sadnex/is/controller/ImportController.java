@@ -2,6 +2,8 @@ package sadnex.is.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,11 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.multipart.MultipartFile;
 import sadnex.is.dto.request.PageParams;
+import sadnex.is.dto.response.DownloadedFile;
 import sadnex.is.dto.response.ImportOperationResponse;
 import sadnex.is.dto.response.PageResponse;
 import sadnex.is.service.ImportHistoryService;
 import sadnex.is.service.ImportService;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 @RestController
@@ -47,5 +51,16 @@ public class ImportController {
     @GetMapping("/{id}")
     public ImportOperationResponse get(@PathVariable Long id) {
         return history.findById(id);
+    }
+
+    @GetMapping("/{id}/file")
+    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id) {
+        DownloadedFile download = importService.download(id);
+        String contentType = download.contentType();
+        return ResponseEntity.ok()
+                .contentType(contentType == null ? MediaType.APPLICATION_OCTET_STREAM : MediaType.parseMediaType(contentType))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(download.fileName(), StandardCharsets.UTF_8).build().toString())
+                .body(download.content());
     }
 }

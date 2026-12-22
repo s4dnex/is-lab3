@@ -23,6 +23,11 @@ dependencies {
     implementation(libs.apache.commons.dbcp)
     implementation(libs.infinispan.hibernate.cache)
     implementation(libs.spring.boot.starter.aspectj)
+    implementation(platform(libs.aws.sdk.bom))
+    implementation(libs.aws.sdk.s3) {
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+    }
+    implementation(libs.aws.sdk.apache5.client)
 
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))

@@ -2,9 +2,7 @@ package sadnex.is.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -25,6 +23,7 @@ import sadnex.is.security.CurrentUser;
 import sadnex.is.security.UserPrincipal;
 
 import java.time.Instant;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -68,9 +67,17 @@ public class ImportHistoryService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public ImportOperationResponse succeed(long id, int addedCount) {
-        ImportOperation operation = finish(id, ImportStatus.SUCCEEDED);
+    public ImportOperationResponse succeed(long id, int addedCount, String fileKey) {
+        ImportOperation operation = operations.findLockedById(id)
+                .orElseThrow(() -> new IllegalStateException("Import operation " + id + " disappeared"));
+        if (operation.getStatus() != ImportStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Import operation " + id + " has already finished: "
+                    + operation.getStatus());
+        }
+        operation.setStatus(ImportStatus.SUCCEEDED);
+        operation.setFinishedAt(Instant.now());
         operation.setAddedCount(addedCount);
+        operation.setFileKey(fileKey);
         operations.flush();
         events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, id, null));
         return mapper.toResponse(operation);
@@ -78,27 +85,30 @@ public class ImportHistoryService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void fail(long id, String error) {
-        ImportOperation operation = finish(id, ImportStatus.FAILED);
-        operation.setError(error);
-        operations.flush();
-        events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, id, null));
-    }
-
-    @EventListener(ApplicationReadyEvent.class)
-    @Transactional
-    public void failInterrupted() {
-        int interrupted = operations.failAllInProgress(ImportStatus.IN_PROGRESS, ImportStatus.FAILED, Instant.now(),
-                "Interrupted: the server stopped before the import finished");
-        if (interrupted > 0) {
-            log.warn("Marked {} interrupted import operation(s) as failed", interrupted);
+        if (operations.failInProgress(id, ImportStatus.IN_PROGRESS, ImportStatus.FAILED, Instant.now(), error) > 0) {
+            events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, id, null));
         }
     }
 
-    private ImportOperation finish(long id, ImportStatus status) {
-        ImportOperation operation = operations.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Import operation " + id + " disappeared"));
-        operation.setStatus(status);
-        operation.setFinishedAt(Instant.now());
-        return operation;
+    @Transactional
+    public void failInterrupted(Instant startedBefore) {
+        int interrupted = operations.failInProgressStartedBefore(ImportStatus.IN_PROGRESS, ImportStatus.FAILED,
+                startedBefore, Instant.now(), "Interrupted: the import could not finish");
+        if (interrupted > 0) {
+            log.warn("Marked {} interrupted import operation(s) as failed", interrupted);
+            events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, 0, null));
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ImportStatus> findStatus(long id) {
+        return operations.findById(id).map(ImportOperation::getStatus);
+    }
+
+    @Transactional(readOnly = true)
+    public ImportOperation findAccessible(Long id) {
+        UserPrincipal principal = currentUser.getPrincipal();
+        return (principal.isAdmin() ? operations.findById(id) : operations.findByIdAndUserId(id, principal.getId()))
+                .orElseThrow(() -> new NotFoundException("Import operation with id " + id + " not found"));
     }
 }

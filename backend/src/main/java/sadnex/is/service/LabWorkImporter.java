@@ -1,7 +1,6 @@
 package sadnex.is.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,10 +52,20 @@ public class LabWorkImporter {
     private final DisciplineMapper disciplineMapper;
     private final LabWorkMapper labWorkMapper;
     private final UserRepository users;
-    private final ApplicationEventPublisher events;
+
+    public record Imported(int labWorkCount, List<ChangeEvent> events) {
+    }
+
+    private static final class Created {
+        final List<Location> locations = new ArrayList<>();
+        final List<Person> persons = new ArrayList<>();
+        final List<Coordinates> coordinates = new ArrayList<>();
+        final List<Discipline> disciplines = new ArrayList<>();
+        final List<LabWork> labWorks = new ArrayList<>();
+    }
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
-    public int importAll(ImportFileRequest file, long ownerId) {
+    public Imported importAll(ImportFileRequest file, long ownerId) {
         User owner = users.findById(ownerId).orElseThrow(UnauthorizedException::new);
         checkUniqueness(file.labWorks());
 
@@ -66,26 +75,19 @@ public class LabWorkImporter {
         }
         labWorks.flush();
 
-        created.locations.forEach(location -> events.publishEvent(new ChangeEvent(
+        List<ChangeEvent> events = new ArrayList<>();
+        created.locations.forEach(location -> events.add(new ChangeEvent(
                 EntityType.LOCATION, ChangeAction.CREATED, location.getId(), locationMapper.toResponse(location))));
-        created.persons.forEach(person -> events.publishEvent(new ChangeEvent(
+        created.persons.forEach(person -> events.add(new ChangeEvent(
                 EntityType.PERSON, ChangeAction.CREATED, person.getId(), personMapper.toResponse(person))));
-        created.coordinates.forEach(place -> events.publishEvent(new ChangeEvent(
+        created.coordinates.forEach(place -> events.add(new ChangeEvent(
                 EntityType.COORDINATES, ChangeAction.CREATED, place.getId(), coordinatesMapper.toResponse(place))));
-        created.disciplines.forEach(discipline -> events.publishEvent(new ChangeEvent(
+        created.disciplines.forEach(discipline -> events.add(new ChangeEvent(
                 EntityType.DISCIPLINE, ChangeAction.CREATED, discipline.getId(),
                 disciplineMapper.toResponse(discipline))));
-        created.labWorks.forEach(labWork -> events.publishEvent(new ChangeEvent(
+        created.labWorks.forEach(labWork -> events.add(new ChangeEvent(
                 EntityType.LABWORK, ChangeAction.CREATED, labWork.getId(), labWorkMapper.toResponse(labWork))));
-        return created.labWorks.size();
-    }
-
-    private static final class Created {
-        final List<Location> locations = new ArrayList<>();
-        final List<Person> persons = new ArrayList<>();
-        final List<Coordinates> coordinates = new ArrayList<>();
-        final List<Discipline> disciplines = new ArrayList<>();
-        final List<LabWork> labWorks = new ArrayList<>();
+        return new Imported(created.labWorks.size(), events);
     }
 
     private void checkUniqueness(List<ImportLabWorkRequest> records) {

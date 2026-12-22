@@ -19,7 +19,8 @@ public class ImportOperationMapper {
                 operation.getStartedAt(),
                 operation.getFinishedAt(),
                 operation.getAddedCount(),
-                operation.getError()
+                operation.getError(),
+                operation.getFileKey() != null
         );
     }
 }

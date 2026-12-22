@@ -5,5 +5,8 @@ spring:
     password: ${DB_PASSWORD:}
 
 app:
+  storage:
+    access-key: ${S3_ACCESS_KEY:GK3fcf4c9684716e5580f91637}
+    secret-key: ${S3_SECRET_KEY:3398b9525bf982aef24ed9987631b204f8d47ba68c1e674ed57570cfe37047f3}
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-production}

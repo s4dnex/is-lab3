@@ -56,4 +56,7 @@ public class ImportOperation {
 
     @Column(name = "error", columnDefinition = "TEXT")
     private String error;
+
+    @Column(name = "file_key", columnDefinition = "TEXT")
+    private String fileKey;
 }

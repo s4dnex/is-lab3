@@ -79,3 +79,13 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   l2-cache:
     statistics-logging: ${L2_CACHE_STATISTICS_LOGGING:false}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:3900}
+    region: ${S3_REGION:garage}
+    bucket: ${S3_BUCKET:imports}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    timeout: 3s
+  imports:
+    recovery-interval: 5m
+    stale-after: 10m

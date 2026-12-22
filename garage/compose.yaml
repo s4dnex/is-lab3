@@ -1,0 +1,27 @@
+# Start:  docker compose -f garage/compose.yaml up -d
+# Stop:   docker compose -f garage/compose.yaml stop     (the files stay in the volumes)
+# Remove: docker compose -f garage/compose.yaml down -v  (the files are deleted)
+name: is-lab3
+
+services:
+  garage:
+    image: dxflrs/garage:v2.6.0
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3900:3900" # S3 API
+      - "127.0.0.1:3903:3903" # admin API and web console
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-764581aa7a0e6dab4073e549ccf19a976d3b4c174a7aaf3c13114a1d3db1217d}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-vgsDPXFGn794xivjWgdgOmwW_M_Ef8NiNCvOwrPjDcA}
+      GARAGE_DEFAULT_BUCKET: ${S3_BUCKET:-imports}
+      GARAGE_DEFAULT_ACCESS_KEY: ${S3_ACCESS_KEY:-GK3fcf4c9684716e5580f91637}
+      GARAGE_DEFAULT_SECRET_KEY: ${S3_SECRET_KEY:-3398b9525bf982aef24ed9987631b204f8d47ba68c1e674ed57570cfe37047f3}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+
+volumes:
+  garage-meta:
+  garage-data:
