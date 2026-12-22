@@ -15,9 +15,11 @@ import java.util.List;
 @Component
 public class L2CacheStatistics {
     private final Statistics statistics;
+    private final CacheStatisticsLog log;
 
-    public L2CacheStatistics(EntityManagerFactory entityManagerFactory,
+    public L2CacheStatistics(EntityManagerFactory entityManagerFactory, CacheStatisticsLog log,
                              @Value("${app.l2-cache.statistics-logging:false}") boolean loggingEnabled) {
+        this.log = log;
         this.statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         this.statistics.setStatisticsEnabled(loggingEnabled);
     }
@@ -40,11 +42,12 @@ public class L2CacheStatistics {
                 .sorted()
                 .map(name -> toRegionStatistics(statistics.getDomainDataRegionStatistics(name)))
                 .toList();
-        return new CacheStatisticsResponse(isLoggingEnabled(), total(), regions);
+        return new CacheStatisticsResponse(isLoggingEnabled(), total(), regions, log.getEntries());
     }
 
     public void reset() {
         statistics.clear();
+        log.clear();
     }
 
     private static RegionStatistics toRegionStatistics(CacheRegionStatistics region) {
