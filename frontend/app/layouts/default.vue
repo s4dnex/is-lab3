@@ -19,7 +19,8 @@ async function leave() {
 const { toasts, dismiss } = useToasts()
 const TOAST_ICONS = { created: 'plus', updated: 'pencil', deleted: 'trash' } as const
 
-const links = [
+// The cache tab is for administrators only: the server refuses its statistics to everyone else.
+const links = computed(() => [
   { to: '/', label: 'Labworks' },
   { to: '/coordinates', label: 'Coordinates' },
   { to: '/disciplines', label: 'Disciplines' },
@@ -27,7 +28,8 @@ const links = [
   { to: '/locations', label: 'Locations' },
   { to: '/operations', label: 'Operations' },
   { to: '/imports', label: 'Imports' },
-]
+  ...(isAdmin.value ? [{ to: '/cache', label: 'Cache' }] : []),
+])
 
 function isActive(to: string): boolean {
   return to === '/' ? route.path === '/' || route.path.startsWith('/labworks') : route.path.startsWith(to)
@@ -53,7 +55,13 @@ function revealActiveTab() {
   }
 }
 
-onMounted(revealActiveTab)
+// The tabs that fit change with the width of the window, so the open one is brought back into view
+// on a resize too.
+onMounted(() => {
+  revealActiveTab()
+  window.addEventListener('resize', revealActiveTab)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', revealActiveTab))
 watch(() => route.path, () => nextTick(revealActiveTab))
 </script>
 

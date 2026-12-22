@@ -24,6 +24,8 @@ interface RequestOptions {
   body?: Record<string, unknown> | FormData
   /** A GET that must reach the server even when the same one was answered before. */
   fresh?: boolean
+  /** 'blob' for a file. */
+  responseType?: 'json' | 'blob'
 }
 
 let renewal: Promise<void> | null = null
@@ -67,6 +69,16 @@ export function useApi() {
         return await $fetch<T>(path, { baseURL, credentials: 'include', ...options })
       }
       catch (error) {
+        // The problem details of a failed file request come as a blob as well
+        const failed = error as { data?: unknown }
+        if (failed.data instanceof Blob) {
+          try {
+            failed.data = JSON.parse(await failed.data.text())
+          }
+          catch {
+            failed.data = undefined
+          }
+        }
         throw toApiError(error)
       }
     }
@@ -122,7 +134,18 @@ export function useApi() {
     }
   }
 
-  return { api, fetchAll }
+  /** Downloads a file and saves it in the browser under the given name. */
+  async function download(path: string, fileName: string): Promise<void> {
+    const blob = await send<Blob>(path, { responseType: 'blob' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  return { api, fetchAll, download }
 }
 
 /** The server reports errors as problem details (RFC 9457). */

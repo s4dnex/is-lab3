@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The few icons of the interface, drawn with one 1.5px stroke on a 16px grid.
 defineProps<{
-  name: 'close' | 'sort' | 'sort-asc' | 'sort-desc' | 'alert' | 'error' | 'arrow' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'plus' | 'pencil' | 'trash'
+  name: 'close' | 'sort' | 'sort-asc' | 'sort-desc' | 'alert' | 'error' | 'arrow' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'plus' | 'pencil' | 'trash' | 'download'
 }>()
 </script>
 
@@ -74,6 +74,10 @@ defineProps<{
     <path
       v-else-if="name === 'trash'"
       d="M2.75 4.5h10.5M6.25 4.5V2.75h3.5V4.5M4.25 4.5l.6 8.75h6.3l.6-8.75"
+    />
+    <path
+      v-else-if="name === 'download'"
+      d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13.25h10"
     />
   </svg>
 </template>

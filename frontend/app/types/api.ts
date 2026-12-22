@@ -118,4 +118,37 @@ export interface ImportOperation {
     finishedAt: string | null
     addedCount: number | null
     error: string | null
+    /** The file is in the storage: the import succeeded, and the file was saved with its objects. */
+    fileAvailable: boolean
+}
+
+export interface CacheRegionStatistics {
+    name: string
+    hits: number
+    misses: number
+    puts: number
+    /** The number of cached objects; null when the cache does not say. */
+    entries: number | null
+}
+
+/** One line of the cache statistics log: what one request did to the second-level cache. */
+export interface CacheLogEntry {
+    id: number
+    at: string
+    /** The method and path of the request, as "GET /api/labworks/5". */
+    request: string | null
+    /** The method of the controller that served it, as "LabWorkController.get(..)". */
+    handler: string
+    hits: number
+    misses: number
+    puts: number
+}
+
+export interface CacheStatistics {
+    /** The cache statistics are counted, and the requests log them, only while it is on. */
+    loggingEnabled: boolean
+    total: CacheRegionStatistics
+    regions: CacheRegionStatistics[]
+    /** The newest first, at most 50. */
+    log: CacheLogEntry[]
 }

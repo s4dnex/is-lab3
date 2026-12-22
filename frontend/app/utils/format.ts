@@ -7,6 +7,7 @@ const shortDateTime = new Intl.DateTimeFormat('en-GB', {
     minute: '2-digit'
 })
 const time = new Intl.DateTimeFormat('en-GB', {timeStyle: 'short'})
+const preciseTime = new Intl.DateTimeFormat('en-GB', {timeStyle: 'medium'})
 
 export function formatDateTime(value: string): string {
     return dateTime.format(new Date(value))
@@ -23,6 +24,11 @@ export function formatDate(value: string): string {
 
 export function formatTime(value: Date): string {
     return time.format(value)
+}
+
+/** The time with seconds, for what changes more often than once a minute. */
+export function formatPreciseTime(value: Date): string {
+    return preciseTime.format(value)
 }
 
 export function formatEnum(value: string): string {

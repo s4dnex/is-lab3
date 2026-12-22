@@ -7,7 +7,7 @@ import type { ImportOperation, ImportStatus, Page } from '~/types/api'
 // changed rows stay lit until the pointer or the focus comes to them, as on the other boards.
 const selectedId = defineModel<number | null>('selected', { default: null })
 
-const { api } = useApi()
+const { api, download } = useApi()
 const { isAdmin, isMine } = useSession()
 const SIZES = [5, 10, 20, 50]
 
@@ -155,6 +155,20 @@ onImportChange(() => {
   }
 })
 
+// The file of an import is saved with its objects, so only a succeeded import has one.
+const downloadFailure = ref<{ id: number, message: string } | null>(null)
+
+async function downloadFile(op: ImportOperation) {
+  downloadFailure.value = null
+  try {
+    await download(`/api/imports/${op.id}/file`, op.fileName ?? `import-${op.id}`)
+  }
+  catch (e) {
+    selectedId.value = op.id
+    downloadFailure.value = { id: op.id, message: (e as ApiError).message }
+  }
+}
+
 function onRowClick(op: ImportOperation, event: MouseEvent) {
   if ((event.target as HTMLElement).closest('a, button') || window.getSelection()?.toString()) {
     return
@@ -264,6 +278,15 @@ defineExpose({ reload: () => load({ live: true }) })
                   >
                     {{ op.id }}
                   </button>
+                  <button
+                    v-else-if="column.label === 'File' && op.fileAvailable"
+                    class="link link--inline"
+                    :aria-label="`Download the file of import #${op.id}: ${column.value(op)}`"
+                    title="Download the file"
+                    @click="downloadFile(op)"
+                  >
+                    {{ column.value(op) }}
+                  </button>
                   <span
                     v-else-if="column.label === 'Status'"
                     class="status"
@@ -301,7 +324,7 @@ defineExpose({ reload: () => load({ live: true }) })
         >
           <p>No imports yet.</p>
           <p class="muted">
-            Every import is recorded here, the refused ones too.
+            Every import is recorded here, the refused ones too. The file of a succeeded one can be downloaded.
           </p>
         </div>
 
@@ -368,7 +391,26 @@ defineExpose({ reload: () => load({ live: true }) })
                 By {{ isMine(shown.user) ? 'you' : shown.user.username }}
               </p>
             </div>
+            <div
+              v-if="shown.fileAvailable"
+              class="pass__actions"
+            >
+              <button
+                class="button"
+                @click="downloadFile(shown)"
+              >
+                <AppIcon name="download" />
+                Download file
+              </button>
+            </div>
           </header>
+          <p
+            v-if="downloadFailure && downloadFailure.id === shown.id"
+            class="pass__error"
+            role="alert"
+          >
+            The file could not be downloaded: {{ downloadFailure.message }}.
+          </p>
           <section class="pass__segment pass__segment--own">
             <h3 class="pass__title">
               Import

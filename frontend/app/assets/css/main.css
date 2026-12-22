@@ -196,6 +196,7 @@ textarea {
 
 .topbar__nav {
   display: flex;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -2208,9 +2209,83 @@ input[type='date'].input::-webkit-calendar-picker-indicator {
   }
 }
 
+/* Cache: the switch of the statistics logging, the counters by region and the recent log. */
+
+.cache__refresh {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--steel);
+  font-size: var(--text-sm);
+}
+
+.cache__refresh--failed {
+  color: var(--danger);
+}
+
+.cache__boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem 1.25rem;
+  align-items: start;
+  margin-top: 2.5rem;
+}
+
+.board-head {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.board-head h2 {
+  font-size: var(--text-xl);
+}
+
+.board-head p {
+  font-size: var(--text-md);
+}
+
+.cache__empty {
+  margin-top: 0;
+}
+
+/* Rows that only show figures: nothing to choose by a click. */
+.table--static tbody tr {
+  cursor: default;
+}
+
+/* The total under the regions: a sum, set apart by a hairline and the weight. */
+.table tfoot td {
+  height: 2.875rem;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+}
+
+.table tfoot tr:hover td {
+  background: var(--raised);
+}
+
+/* Wide enough for both boards: the regions and the log stand side by side, at one glance. */
+@media (min-width: 1400px) {
+  .cache__boards {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .table tfoot {
+    display: block;
+  }
+
+  .table tfoot td {
+    height: auto;
+    border-top: 0;
+  }
+}
+
 /* Half a laptop screen: the tabs, the live status and the account share one bar. The live status
-   keeps its dot (its words stay for screen readers), and the tabs that do not fit scroll under a
-   fade at the edge. */
+   keeps its dot (its words stay for screen readers), and the tabs tighten; those that do not fit
+   scroll under a fade at the right edge. */
 @media (max-width: 1099px) {
   .live__label {
     position: absolute;
@@ -2220,9 +2295,7 @@ input[type='date'].input::-webkit-calendar-picker-indicator {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
 
-@media (max-width: 899px) {
   .topbar__link {
     padding: 0 0.625rem;
   }
@@ -2231,7 +2304,9 @@ input[type='date'].input::-webkit-calendar-picker-indicator {
     margin-left: -0.625rem;
   }
 
+  /* The padding lets the last tab scroll clear of the fade. */
   .topbar__nav {
+    padding-right: 2rem;
     mask-image: linear-gradient(to right, var(--ink) calc(100% - 2rem), transparent);
   }
 }
