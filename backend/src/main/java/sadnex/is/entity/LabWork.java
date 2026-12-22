@@ -1,5 +1,7 @@
 package sadnex.is.entity;
 
+import jakarta.persistence.Cacheable;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,42 +20,39 @@ import jakarta.validation.constraints.Positive;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.eclipse.persistence.annotations.BatchFetch;
-import org.eclipse.persistence.annotations.BatchFetchType;
-import org.eclipse.persistence.annotations.JoinFetch;
-import org.eclipse.persistence.annotations.JoinFetchType;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
 @Entity
+@Cacheable
 @Table(name = "labwork", indexes = @Index(name = "labwork_name_discipline_idx", columnList = "name, discipline_id"))
 @Getter
 @Setter
 public class LabWork implements Owned {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", columnDefinition = "SERIAL CHECK (id > 0)")
+    @Column(name = "id", check = @CheckConstraint(constraint = "id > 0"))
     @Setter(AccessLevel.NONE)
     private Integer id;
 
     @NotNull
     @ManyToOne(optional = false)
-    @BatchFetch(BatchFetchType.IN)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JoinColumn(name = "owner_id", updatable = false)
     private User owner;
 
     @NotBlank
-    @Column(name = "name", columnDefinition = "TEXT NOT NULL CHECK (btrim(name) <> '')")
+    @Column(name = "name", columnDefinition = "TEXT",
+            check = @CheckConstraint(constraint = "btrim(name) <> ''"))
     private String name;
 
     @NotNull
     @ManyToOne(optional = false)
-    @JoinFetch(JoinFetchType.INNER)
-    @JoinColumn(name = "coordinates_id", nullable = false)
+    @JoinColumn(name = "coordinates_id")
     private Coordinates coordinates;
 
-    @Column(name = "creation_date", updatable = false,
-            columnDefinition = "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()")
+    @Column(name = "creation_date", nullable = false, updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    @ColumnDefault("now()")
     @Setter(AccessLevel.NONE)
     private Instant creationDate;
 
@@ -65,19 +64,18 @@ public class LabWork implements Owned {
     private Difficulty difficulty;
 
     @ManyToOne
-    @JoinFetch(JoinFetchType.OUTER)
     @JoinColumn(name = "discipline_id")
     private Discipline discipline;
 
     @NotNull
     @Positive
-    @Column(name = "minimal_point", columnDefinition = "DOUBLE PRECISION NOT NULL CHECK (minimal_point > 0)")
+    @Column(name = "minimal_point",
+            check = @CheckConstraint(constraint = "minimal_point > 0"))
     private Double minimalPoint;
 
     @NotNull
     @ManyToOne(optional = false)
-    @BatchFetch(BatchFetchType.IN)
-    @JoinColumn(name = "author_id", nullable = false)
+    @JoinColumn(name = "author_id")
     private Person author;
 
     @PrePersist

@@ -17,15 +17,13 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.security.oauth2.jose)
-    implementation(libs.eclipse.link)
     implementation(libs.postgresql)
     implementation(libs.zxing.core)
     implementation(libs.zxing.javase)
     implementation(libs.apache.commons.dbcp)
-    implementation(libs.infinispan.core)
+    implementation(libs.infinispan.hibernate.cache)
     implementation(libs.spring.boot.starter.aspectj)
 
-    compileOnly(libs.infinispan.component.annotations)
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))
     annotationProcessor(libs.lombok)
@@ -35,8 +33,6 @@ dependencies {
 }
 
 configurations.all {
-    exclude(group = "org.springframework.boot", module = "spring-boot-hibernate")
-    exclude(group = "org.hibernate.orm")
     exclude(group = "com.zaxxer", module = "HikariCP")
 }
 

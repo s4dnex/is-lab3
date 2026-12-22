@@ -33,6 +33,24 @@ spring:
       pool-prepared-statements: true
       max-open-prepared-statements: 50
 
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      jakarta.persistence.sharedCache.mode: ENABLE_SELECTIVE
+      hibernate:
+        default_batch_fetch_size: 50
+        session.events.log: false
+        validator.apply_to_ddl: true
+        schema_update.unique_constraint_strategy: RECREATE_QUIETLY
+
+        cache:
+          use_second_level_cache: true
+          region.factory_class: org.infinispan.hibernate.cache.v6.InfinispanRegionFactory
+          infinispan.cfg: infinispan.xml
+          default_cache_concurrency_strategy: read-write
+
   jackson:
     deserialization:
       accept-float-as-int: false
@@ -59,3 +77,5 @@ app:
     refresh-lifetime: 7d
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  l2-cache:
+    statistics-logging: ${L2_CACHE_STATISTICS_LOGGING:false}

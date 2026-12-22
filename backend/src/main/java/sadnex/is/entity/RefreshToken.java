@@ -24,24 +24,24 @@ import java.util.UUID;
 public class RefreshToken {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", columnDefinition = "UUID NOT NULL")
+    @Column(name = "id")
     @Setter(AccessLevel.NONE)
     private UUID id;
 
     @NotNull
     @ManyToOne(optional = false)
-    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    @JoinColumn(name = "user_id", updatable = false)
     private User user;
 
     @NotNull
-    @Column(name = "token_hash", columnDefinition = "TEXT NOT NULL")
+    @Column(name = "token_hash", columnDefinition = "TEXT")
     private String tokenHash;
 
     @NotNull
-    @Column(name = "created_at", updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE NOT NULL")
+    @Column(name = "created_at", updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant createdAt;
 
     @NotNull
-    @Column(name = "expires_at", columnDefinition = "TIMESTAMP WITH TIME ZONE NOT NULL")
+    @Column(name = "expires_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private Instant expiresAt;
 }

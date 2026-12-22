@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<infinispan xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="urn:infinispan:config:16.1 https://infinispan.org/schemas/infinispan-config-16.1.xsd"
+            xmlns="urn:infinispan:config:16.1">
+
+    <cache-container name="jpa-l2-cache" default-cache="the-default-cache" shutdown-hook="DEFAULT">
+        <local-cache-configuration name="the-default-cache"/>
+
+        <local-cache-configuration name="entity" simple-cache="true">
+            <encoding media-type="application/x-java-object"/>
+            <transaction mode="NONE"/>
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration lifespan="10m" max-idle="5m" interval="1m"/>
+        </local-cache-configuration>
+
+        <local-cache-configuration name="local-query" simple-cache="true">
+            <encoding media-type="application/x-java-object"/>
+            <transaction mode="NONE"/>
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration max-idle="5m" interval="1m"/>
+        </local-cache-configuration>
+
+        <local-cache-configuration name="timestamps" simple-cache="true">
+            <encoding media-type="application/x-java-object"/>
+            <locking concurrency-level="1000" acquire-timeout="15000"/>
+            <transaction mode="NONE"/>
+            <expiration interval="0"/>
+            <memory when-full="NONE"/>
+        </local-cache-configuration>
+
+        <local-cache-configuration name="pending-puts" simple-cache="true">
+            <encoding media-type="application/x-java-object"/>
+            <transaction mode="NONE"/>
+            <expiration max-idle="1m"/>
+        </local-cache-configuration>
+    </cache-container>
+</infinispan>

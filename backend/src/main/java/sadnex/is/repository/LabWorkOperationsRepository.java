@@ -1,10 +1,13 @@
 package sadnex.is.repository;
 
+import jakarta.persistence.Cache;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.postgresql.util.PSQLException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import sadnex.is.entity.LabWork;
 import sadnex.is.exception.ConflictException;
 
@@ -46,6 +49,7 @@ public class LabWorkOperationsRepository {
                         "select id from labwork_decrease_difficulty(cast(?1 as integer), cast(?2 as integer))")
                 .setParameter(1, labWorkId)
                 .setParameter(2, steps));
+        evictAfterCompletion(labWorkId);
     }
 
     public void addToDiscipline(int labWorkId, long disciplineId) {
@@ -54,6 +58,7 @@ public class LabWorkOperationsRepository {
                         "select id from labwork_add_to_discipline(cast(?1 as integer), cast(?2 as bigint))")
                 .setParameter(1, labWorkId)
                 .setParameter(2, disciplineId));
+        evictAfterCompletion(labWorkId);
     }
 
     public LabWork reload(LabWork labWork) {
@@ -61,6 +66,16 @@ public class LabWorkOperationsRepository {
         return labWork;
     }
     
+    private void evictAfterCompletion(int labWorkId) {
+        Cache cache = entityManager.getEntityManagerFactory().getCache();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                cache.evict(LabWork.class, labWorkId);
+            }
+        });
+    }
+
     private static void call(Query function) {
         try {
             function.getSingleResult();

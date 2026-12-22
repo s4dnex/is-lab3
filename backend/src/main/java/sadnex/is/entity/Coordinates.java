@@ -1,5 +1,6 @@
 package sadnex.is.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,19 +11,18 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.eclipse.persistence.annotations.BatchFetch;
-import org.eclipse.persistence.annotations.BatchFetchType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Cacheable
 @Table(name = "coordinates")
 @Getter
 @Setter
@@ -35,17 +35,16 @@ public class Coordinates implements Owned {
 
     @NotNull
     @ManyToOne(optional = false)
-    @BatchFetch(BatchFetchType.IN)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JoinColumn(name = "owner_id", updatable = false)
     private User owner;
 
     @NotNull
-    @DecimalMin(value = "-249", inclusive = false)
-    @Column(name = "x", columnDefinition = "BIGINT NOT NULL CHECK (x > -249)")
+    @Min(-248)
+    @Column(name = "x")
     private Long x;
 
     @Max(63)
-    @Column(name = "y", columnDefinition = "INTEGER NOT NULL CHECK (y <= 63)")
+    @Column(name = "y", nullable = false)
     private int y;
 
     @OneToMany(mappedBy = "coordinates", cascade = CascadeType.REMOVE)

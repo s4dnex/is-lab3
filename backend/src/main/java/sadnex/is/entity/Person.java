@@ -1,6 +1,8 @@
 package sadnex.is.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,20 +17,17 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Min;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.eclipse.persistence.annotations.BatchFetch;
-import org.eclipse.persistence.annotations.BatchFetchType;
-import org.eclipse.persistence.annotations.JoinFetch;
-import org.eclipse.persistence.annotations.JoinFetchType;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Cacheable
 @Table(name = "person", indexes = @Index(name = "person_passport_id_idx", columnList = "passport_id"))
 @Getter
 @Setter
@@ -41,35 +40,34 @@ public class Person implements Owned {
 
     @NotNull
     @ManyToOne(optional = false)
-    @BatchFetch(BatchFetchType.IN)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JoinColumn(name = "owner_id", updatable = false)
     private User owner;
 
     @NotBlank
-    @Column(name = "name", columnDefinition = "TEXT NOT NULL CHECK (btrim(name) <> '')")
+    @Column(name = "name", columnDefinition = "TEXT",
+            check = @CheckConstraint(constraint = "btrim(name) <> ''"))
     private String name;
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "eye_color", nullable = false)
+    @Column(name = "eye_color")
     private Color eyeColor;
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "hair_color", nullable = false)
+    @Column(name = "hair_color")
     private Color hairColor;
 
     @ManyToOne
-    @JoinFetch(JoinFetchType.OUTER)
     @JoinColumn(name = "location_id")
     private Location location;
 
     @NotNull
-    @Column(name = "birthday", nullable = false)
+    @Column(name = "birthday")
     private LocalDate birthday;
 
-    @Positive
-    @Column(name = "weight", columnDefinition = "INTEGER NOT NULL CHECK (weight > 0)")
+    @Min(1)
+    @Column(name = "weight", nullable = false)
     private int weight;
 
     @Column(name = "passport_id", columnDefinition = "TEXT")

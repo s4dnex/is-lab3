@@ -1,6 +1,8 @@
 package sadnex.is.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,13 +18,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.eclipse.persistence.annotations.BatchFetch;
-import org.eclipse.persistence.annotations.BatchFetchType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Cacheable
 @Table(name = "discipline", indexes = @Index(name = "discipline_name_idx", columnList = "name"))
 @Getter
 @Setter
@@ -35,12 +36,12 @@ public class Discipline implements Owned {
 
     @NotNull
     @ManyToOne(optional = false)
-    @BatchFetch(BatchFetchType.IN)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JoinColumn(name = "owner_id", updatable = false)
     private User owner;
 
     @NotBlank
-    @Column(name = "name", columnDefinition = "TEXT NOT NULL CHECK (btrim(name) <> '')")
+    @Column(name = "name", columnDefinition = "TEXT",
+            check = @CheckConstraint(constraint = "btrim(name) <> ''"))
     private String name;
 
     @Column(name = "self_study_hours", nullable = false)
