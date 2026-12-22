@@ -1,0 +1,11 @@
+description: The file storage or the database is unavailable; nothing was saved. The request may be sent again later.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    example:
+      type: about:blank
+      title: Service Unavailable
+      status: 503
+      detail: The file storage is unavailable. Try again later
+      instance: /api/imports

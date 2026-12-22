@@ -86,6 +86,8 @@ post:
         application/problem+json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/Problem"
+    '503':
+      $ref: "../../openapi.yaml#/components/responses/ServiceUnavailable"
     '422':
       description: |
         The file cannot be imported, and nothing was created.

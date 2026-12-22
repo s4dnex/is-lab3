@@ -42,6 +42,11 @@ info:
     Lab works are imported from a PNG image with a QR code (`POST /api/imports`, see `ImportFile`),
     all of them or none. Every import is recorded in the import history (`GET /api/imports`).
 
+    The uploaded file is saved in an S3-compatible storage in one distributed transaction
+    with the lab works, by a two-phase commit, so either both are saved or neither. The file of a
+    succeeded import can be downloaded (`GET /api/imports/{id}/file`). When the storage or the
+    database is unavailable, the answer is `503` and nothing is saved.
+
     ## Concurrent changes
 
     Requests of several users at once are isolated by the transaction isolation levels of
@@ -121,6 +126,9 @@ paths:
   /api/imports/{id}:
     $ref: "./paths/imports/item.yaml"
 
+  /api/imports/{id}/file:
+    $ref: "./paths/imports/file.yaml"
+
   /api/users:
     $ref: "./paths/users/collection.yaml"
 
@@ -174,6 +182,8 @@ components:
     BadRequest:
       $ref: "./responses/BadRequest.yaml"
 
+    ServiceUnavailable:
+      $ref: "./responses/ServiceUnavailable.yaml"
     NotFound:
       $ref: "./responses/NotFound.yaml"
 

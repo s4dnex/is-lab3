@@ -1,6 +1,6 @@
 type: object
 description: An operation of the import history.
-required: [ id, status, user, fileName, startedAt, finishedAt, addedCount, error ]
+required: [ id, status, user, fileName, startedAt, finishedAt, addedCount, error, fileAvailable ]
 properties:
   id:
     type: integer
@@ -28,6 +28,11 @@ properties:
   error:
     type: [ string, "null" ]
     description: Why the operation failed (the message and the first error); `null` unless it failed.
+  fileAvailable:
+    type: boolean
+    description: |
+      The uploaded file is in the storage and can be downloaded (`GET /api/imports/{id}/file`).
+      Only a succeeded operation has one.
 example:
   id: 12
   status: SUCCEEDED
@@ -39,3 +44,4 @@ example:
   finishedAt: "2026-12-09T09:15:02.537Z"
   addedCount: 10
   error: null
+  fileAvailable: true
