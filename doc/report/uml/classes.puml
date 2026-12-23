@@ -1,0 +1,136 @@
+@startuml classes
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Arial"
+skinparam linetype ortho
+hide empty members
+title Модель предметной области
+
+interface Owned {
+  + getOwner(): User
+}
+
+class User <<Cacheable>> {
+  - id: Long
+  - username: String
+  - passwordHash: String
+  - role: Role
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+class ImportOperation {
+  - id: Long
+  - user: User
+  - status: ImportStatus
+  - fileName: String
+  - startedAt: Instant
+  - finishedAt: Instant
+  - addedCount: Integer
+  - error: String
+  - fileKey: String
+}
+
+enum ImportStatus {
+  IN_PROGRESS
+  SUCCEEDED
+  FAILED
+}
+
+class LabWork <<Cacheable>> {
+  - id: Integer
+  - owner: User
+  - name: String
+  - coordinates: Coordinates
+  - creationDate: Instant
+  - description: String
+  - difficulty: Difficulty
+  - discipline: Discipline
+  - minimalPoint: Double
+  - author: Person
+}
+
+class Coordinates <<Cacheable>> {
+  - id: Long
+  - owner: User
+  - x: Long
+  - y: int
+}
+
+class Discipline <<Cacheable>> {
+  - id: Long
+  - owner: User
+  - name: String <<unique>>
+  - selfStudyHours: long
+  - labsCount: Long
+}
+
+class Person <<Cacheable>> {
+  - id: Long
+  - owner: User
+  - name: String
+  - eyeColor: Color
+  - hairColor: Color
+  - location: Location
+  - birthday: LocalDate
+  - weight: int
+  - passportID: String <<unique>>
+}
+
+class Location <<Cacheable>> {
+  - id: Long
+  - owner: User
+  - x: float
+  - y: float
+  - z: float
+  - name: String
+}
+
+enum Difficulty {
+  VERY_EASY
+  IMPOSSIBLE
+  INSANE
+  HOPELESS
+  TERRIBLE
+}
+
+enum Color {
+  GREEN
+  RED
+  BLACK
+  YELLOW
+  ORANGE
+}
+
+Owned <|.. LabWork
+Owned <|.. Coordinates
+Owned <|.. Discipline
+Owned <|.. Person
+Owned <|.. Location
+
+LabWork "*" --> "1" Coordinates
+LabWork "*" --> "0..1" Discipline
+LabWork "*" --> "1" Person : author
+Person "*" --> "0..1" Location
+LabWork ..> Difficulty
+Person ..> Color
+
+User --> Role
+ImportOperation "*" --> "1" User
+ImportOperation --> ImportStatus
+Owned ..> User : owner
+
+note bottom of LabWork
+  уникальность (name, discipline)
+  проверяется в бизнес-логике
+end note
+
+note right of ImportOperation
+  fileKey — ключ файла импорта
+  в S3, задаётся при фиксации
+end note
+@enduml

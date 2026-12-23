@@ -1,0 +1,95 @@
+@startuml transaction
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Arial"
+hide empty members
+title Распределённая транзакция импорта
+
+class ImportService {
+  + importFile(upload: MultipartFile): ImportOperationResponse
+  + download(operationId: Long): DownloadedFile
+}
+
+class TwoPhaseCommitCoordinator {
+  + execute(participants: List<TwoPhaseParticipant>, recordCommit: Supplier<T>): T
+}
+
+interface TwoPhaseParticipant {
+  + getName(): String
+  + prepare()
+  + commit()
+  + rollback()
+}
+
+class FileStorageParticipant {
+  - operationId: long
+  - content: byte[]
+  - contentType: String
+}
+
+class "DatabaseParticipant<T>" as DatabaseParticipant {
+  - id: String
+  - definition: TransactionDefinition
+  - work: Supplier<T>
+  - result: T
+}
+
+class PreparedTransactions {
+  + begin(definition): TransactionStatus
+  + prepare(transaction, id)
+  + commit(id): boolean
+  + rollback(id): boolean
+  + getPreparedTransactions(idPrefix): List<String>
+}
+
+class ImportFileStorage {
+  + prepare(operationId, content, contentType)
+  + commit(operationId)
+  + rollback(operationId)
+  + read(operationId): Optional<StoredFile>
+  + getPendingOperationIds(): List<Long>
+}
+
+class LabWorkImporter {
+  + importAll(file: ImportFileRequest, ownerId: long): Imported
+}
+
+class ImportHistoryService {
+  + start(userId, fileName): long
+  + succeed(id, addedCount, fileKey): ImportOperationResponse
+  + fail(id, error)
+  + failInterrupted(startedBefore: Instant)
+  + findStatus(id): Optional<ImportStatus>
+}
+
+class ImportRecovery {
+  + recoverOnStart()
+  + recoverPeriodically()
+}
+
+TwoPhaseParticipant <|.. FileStorageParticipant
+TwoPhaseParticipant <|.. DatabaseParticipant
+
+ImportService ..> TwoPhaseCommitCoordinator
+ImportService ..> FileStorageParticipant : создаёт
+ImportService ..> DatabaseParticipant : создаёт
+ImportService --> ImportHistoryService
+ImportService --> LabWorkImporter
+TwoPhaseCommitCoordinator ..> TwoPhaseParticipant
+
+FileStorageParticipant --> ImportFileStorage
+DatabaseParticipant --> PreparedTransactions
+DatabaseParticipant ..> LabWorkImporter : work
+
+ImportRecovery --> ImportHistoryService
+ImportRecovery --> PreparedTransactions
+ImportRecovery --> ImportFileStorage
+
+note right of TwoPhaseCommitCoordinator
+  1. prepare() всех участников
+  2. recordCommit: статус SUCCEEDED
+     в отдельной транзакции — точка фиксации
+  3. commit() всех участников
+end note
+@enduml

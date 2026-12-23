@@ -1,0 +1,65 @@
+@startuml packages
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam packageStyle folder
+title Пакеты приложения sadnex.is
+
+package "sadnex.is" {
+  package controller as "REST, SSE, обработка ошибок" {
+  }
+  package security as "текущий пользователь, проверка владельца" {
+  }
+  package service as "бизнес-логика, транзакции, импорт" {
+  }
+  package transaction as "двухфазный коммит, участники, PREPARE TRANSACTION" {
+  }
+  package storage as "файлы импорта в S3" {
+  }
+  package cache as "статистика L2-кэша, аспекты" {
+  }
+  package util as "QR + Deflate, чтение файла импорта" {
+  }
+  package event as "события изменений" {
+  }
+  package mapper as "entity <-> DTO" {
+  }
+  package dto as "request / response" {
+  }
+  package repository as "Spring Data JPA, функции БД" {
+  }
+  package entity as "JPA-сущности" {
+  }
+  package exception as "исключения, SQLSTATE" {
+  }
+  package validation as "собственные ограничения" {
+  }
+  package config as "транзакции, Spring Security, S3-клиент, инициализация БД" {
+  }
+}
+
+controller ..> service
+controller ..> dto
+controller ..> event
+service ..> repository
+service ..> mapper
+service ..> security
+service ..> util
+service ..> event
+service ..> exception
+mapper ..> dto
+mapper ..> entity
+repository ..> entity
+dto ..> validation
+controller ..> exception
+config ..> security
+config ..> repository
+service ..> transaction
+service ..> storage
+transaction ..> storage
+transaction ..> exception
+storage ..> config
+controller ..> cache
+cache ..> dto
+cache ..> config
+@enduml

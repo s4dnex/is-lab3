@@ -1,0 +1,53 @@
+@startuml cache
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Arial"
+hide empty members
+title Кэш второго уровня
+
+class CacheController {
+  + get(): CacheStatisticsResponse
+  + setLogging(request: CacheLoggingRequest): CacheStatisticsResponse
+  + reset(): ResponseEntity<Void>
+}
+
+class L2CacheStatistics {
+  - statistics: org.hibernate.stat.Statistics
+  + isLoggingEnabled(): boolean
+  + setLoggingEnabled(enabled: boolean)
+  + total(): RegionStatistics
+  + snapshot(): CacheStatisticsResponse
+  + reset()
+}
+
+class CacheStatisticsLoggingAspect <<Aspect>> {
+  + logCacheStatistics(call: ProceedingJoinPoint): Object
+}
+
+class L2CacheBypassAspect <<Aspect>> {
+  + bypassCache(call: ProceedingJoinPoint): Object
+}
+
+class CacheStatisticsLog {
+  - entries: Deque<LogEntry>
+  + add(request, handler, hits, misses, puts)
+  + getEntries(): List<LogEntry>
+  + clear()
+}
+
+CacheController --> L2CacheStatistics
+CacheStatisticsLoggingAspect --> L2CacheStatistics
+CacheStatisticsLoggingAspect --> CacheStatisticsLog
+L2CacheStatistics --> CacheStatisticsLog
+
+note bottom of CacheStatisticsLoggingAspect
+  @Around методов контроллеров:
+  разница счётчиков до и после вызова
+end note
+
+note bottom of L2CacheBypassAspect
+  @Around транзакций REPEATABLE READ
+  и SERIALIZABLE: чтение мимо кэша
+end note
+@enduml
